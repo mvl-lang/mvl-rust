@@ -69,8 +69,8 @@ mod real {
     use std::collections::HashMap;
 
     use syn::{BinOp, Expr, ExprLit, Lit, UnOp};
-    use z3::ast::{Ast, Bool, Int};
-    use z3::{Config, Context, SatResult, Solver};
+    use z3::ast::{Bool, Int};
+    use z3::{Params, SatResult, Solver};
 
     /// Matches ADR-0006 Section 5's condition on enforcement's own release
     /// build (#53) and real MVL's own `try_z3` default -- a bound on
@@ -84,9 +84,6 @@ mod real {
             return true; // Vacuously entailed -- nothing to prove.
         }
 
-        let mut config = Config::new();
-        config.set_timeout_msec(TIMEOUT_MS);
-        let ctx = Context::new(&config);
         let mut vars: HashMap<String, Int> = HashMap::new();
 
         // Hypotheses that don't encode are dropped, not bailed on — same
@@ -96,40 +93,38 @@ mod real {
         // no longer blocks every goal in the same query. Goals get no such
         // leniency: every goal clause must actually be proven, so one that
         // can't even be encoded must fail the whole query.
-        let hyp_asts = encode_droppable(&ctx, &mut vars, hypotheses);
-        let Some(goal_asts) = encode_all(&ctx, &mut vars, goals) else {
+        let hyp_asts = encode_droppable(&mut vars, hypotheses);
+        let Some(goal_asts) = encode_all(&mut vars, goals) else {
             return false;
         };
 
-        let solver = Solver::new(&ctx);
+        let solver = Solver::new();
+        // Wall-clock bound on the implicit thread-local context's solver.
+        let mut params = Params::new();
+        params.set_u32("timeout", TIMEOUT_MS as u32);
+        if solver.set_params(&params).is_err() {
+            return false; // Unbounded solving is not acceptable: fail closed.
+        }
         for hyp in &hyp_asts {
             solver.assert(hyp);
         }
         let goal_refs: Vec<&Bool> = goal_asts.iter().collect();
-        let goal_conjunction = Bool::and(&ctx, &goal_refs);
-        solver.assert(&goal_conjunction.not());
+        let goal_conjunction = Bool::and(&goal_refs);
+        solver.assert(goal_conjunction.not());
 
         matches!(solver.check(), SatResult::Unsat)
     }
 
-    fn encode_all<'ctx>(
-        ctx: &'ctx Context,
-        vars: &mut HashMap<String, Int<'ctx>>,
-        clauses: &[&Expr],
-    ) -> Option<Vec<Bool<'ctx>>> {
-        clauses.iter().map(|e| encode_bool(ctx, vars, e)).collect()
+    fn encode_all(vars: &mut HashMap<String, Int>, clauses: &[&Expr]) -> Option<Vec<Bool>> {
+        clauses.iter().map(|e| encode_bool(vars, e)).collect()
     }
 
     /// Like [`encode_all`], but for hypotheses: a clause outside the
     /// encodable fragment is dropped rather than failing the whole set.
-    fn encode_droppable<'ctx>(
-        ctx: &'ctx Context,
-        vars: &mut HashMap<String, Int<'ctx>>,
-        clauses: &[&Expr],
-    ) -> Vec<Bool<'ctx>> {
+    fn encode_droppable(vars: &mut HashMap<String, Int>, clauses: &[&Expr]) -> Vec<Bool> {
         clauses
             .iter()
-            .filter_map(|e| encode_bool(ctx, vars, e))
+            .filter_map(|e| encode_bool(vars, e))
             .collect()
     }
 
@@ -138,20 +133,16 @@ mod real {
     /// every quantity `Predicate::Expr` can name is integer arithmetic. The
     /// same free variable seen in both hypotheses and goals must resolve to
     /// the same Z3 const, which `vars` guarantees by name.
-    fn encode_int<'ctx>(
-        ctx: &'ctx Context,
-        vars: &mut HashMap<String, Int<'ctx>>,
-        expr: &Expr,
-    ) -> Option<Int<'ctx>> {
+    fn encode_int(vars: &mut HashMap<String, Int>, expr: &Expr) -> Option<Int> {
         match expr {
-            Expr::Paren(paren) => encode_int(ctx, vars, &paren.expr),
-            Expr::Group(group) => encode_int(ctx, vars, &group.expr),
+            Expr::Paren(paren) => encode_int(vars, &paren.expr),
+            Expr::Group(group) => encode_int(vars, &group.expr),
             Expr::Path(path) => {
                 let name = path.path.get_ident()?.to_string();
                 if let Some(existing) = vars.get(&name) {
                     return Some(existing.clone());
                 }
-                let fresh = Int::new_const(ctx, name.as_str());
+                let fresh = Int::new_const(name.as_str());
                 vars.insert(name, fresh.clone());
                 Some(fresh)
             }
@@ -159,15 +150,15 @@ mod real {
                 lit: Lit::Int(int), ..
             }) => {
                 let value: i64 = int.base10_parse().ok()?;
-                Some(Int::from_i64(ctx, value))
+                Some(Int::from_i64(value))
             }
             Expr::Unary(unary) if matches!(unary.op, UnOp::Neg(_)) => {
-                let inner = encode_int(ctx, vars, &unary.expr)?;
-                Some(Int::from_i64(ctx, 0) - inner)
+                let inner = encode_int(vars, &unary.expr)?;
+                Some(Int::from_i64(0) - inner)
             }
             Expr::Binary(bin) => {
-                let left = encode_int(ctx, vars, &bin.left)?;
-                let right = encode_int(ctx, vars, &bin.right)?;
+                let left = encode_int(vars, &bin.left)?;
+                let right = encode_int(vars, &bin.right)?;
                 match bin.op {
                     BinOp::Add(_) => Some(left + right),
                     BinOp::Sub(_) => Some(left - right),
@@ -183,30 +174,26 @@ mod real {
         }
     }
 
-    fn encode_bool<'ctx>(
-        ctx: &'ctx Context,
-        vars: &mut HashMap<String, Int<'ctx>>,
-        expr: &Expr,
-    ) -> Option<Bool<'ctx>> {
+    fn encode_bool(vars: &mut HashMap<String, Int>, expr: &Expr) -> Option<Bool> {
         match expr {
-            Expr::Paren(paren) => encode_bool(ctx, vars, &paren.expr),
-            Expr::Group(group) => encode_bool(ctx, vars, &group.expr),
+            Expr::Paren(paren) => encode_bool(vars, &paren.expr),
+            Expr::Group(group) => encode_bool(vars, &group.expr),
             Expr::Lit(ExprLit {
                 lit: Lit::Bool(b), ..
-            }) => Some(Bool::from_bool(ctx, b.value)),
+            }) => Some(Bool::from_bool(b.value)),
             Expr::Unary(unary) if matches!(unary.op, UnOp::Not(_)) => {
-                encode_bool(ctx, vars, &unary.expr).map(|b| b.not())
+                encode_bool(vars, &unary.expr).map(|b| b.not())
             }
             Expr::Binary(bin) => match bin.op {
                 BinOp::And(_) => {
-                    let left = encode_bool(ctx, vars, &bin.left)?;
-                    let right = encode_bool(ctx, vars, &bin.right)?;
-                    Some(Bool::and(ctx, &[&left, &right]))
+                    let left = encode_bool(vars, &bin.left)?;
+                    let right = encode_bool(vars, &bin.right)?;
+                    Some(Bool::and(&[&left, &right]))
                 }
                 BinOp::Or(_) => {
-                    let left = encode_bool(ctx, vars, &bin.left)?;
-                    let right = encode_bool(ctx, vars, &bin.right)?;
-                    Some(Bool::or(ctx, &[&left, &right]))
+                    let left = encode_bool(vars, &bin.left)?;
+                    let right = encode_bool(vars, &bin.right)?;
+                    Some(Bool::or(&[&left, &right]))
                 }
                 BinOp::Eq(_)
                 | BinOp::Ne(_)
@@ -214,11 +201,11 @@ mod real {
                 | BinOp::Le(_)
                 | BinOp::Gt(_)
                 | BinOp::Ge(_) => {
-                    let left = encode_int(ctx, vars, &bin.left)?;
-                    let right = encode_int(ctx, vars, &bin.right)?;
+                    let left = encode_int(vars, &bin.left)?;
+                    let right = encode_int(vars, &bin.right)?;
                     Some(match bin.op {
-                        BinOp::Eq(_) => left._eq(&right),
-                        BinOp::Ne(_) => left._eq(&right).not(),
+                        BinOp::Eq(_) => left.eq(&right),
+                        BinOp::Ne(_) => left.eq(&right).not(),
                         BinOp::Lt(_) => left.lt(&right),
                         BinOp::Le(_) => left.le(&right),
                         BinOp::Gt(_) => left.gt(&right),
