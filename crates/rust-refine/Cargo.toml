@@ -13,12 +13,12 @@ name = "cargo-mvl-refine"
 path = "src/main.rs"
 
 [dependencies]
-mvl-rust-core = { path = "../mvl-rust-core", version = "0.14.0" }
+mvl-rust-core = { path = "../mvl-rust-core", version = "0.14.1" }
 syn = { version = "2", features = ["full", "extra-traits", "visit"] }
 proc-macro2 = { version = "1", features = ["span-locations"] }
 quote = "1"
 thiserror = "2"
-serde_json = "1"
+serde_json = "1.0.157"
 
 [features]
 # Passthrough (#37) -- `cargo test -p rust-refine --features z3` reaches
