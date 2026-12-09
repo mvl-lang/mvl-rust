@@ -60,7 +60,7 @@ dependencies = [
 
 [[package]]
 name = "cargo-mvl"
-version = "0.14.0"
+version = "0.14.1"
 dependencies = [
  "mvl-attest",
  "mvl-rust-core",
@@ -198,14 +198,14 @@ dependencies = [
 
 [[package]]
 name = "mvl"
-version = "0.14.0"
+version = "0.14.1"
 dependencies = [
  "mvl-macros",
 ]
 
 [[package]]
 name = "mvl-attest"
-version = "0.14.0"
+version = "0.14.1"
 dependencies = [
  "auditable-info",
  "mvl-manifest",
@@ -216,7 +216,7 @@ dependencies = [
 
 [[package]]
 name = "mvl-macros"
-version = "0.14.0"
+version = "0.14.1"
 dependencies = [
  "mvl-rust-core",
  "proc-macro2",
@@ -226,7 +226,7 @@ dependencies = [
 
 [[package]]
 name = "mvl-manifest"
-version = "0.14.0"
+version = "0.14.1"
 dependencies = [
  "expect-test",
  "libc",
@@ -239,7 +239,7 @@ dependencies = [
 
 [[package]]
 name = "mvl-rust-core"
-version = "0.14.0"
+version = "0.14.1"
 dependencies = [
  "annotate-snippets",
  "expect-test",
@@ -304,7 +304,7 @@ dependencies = [
 
 [[package]]
 name = "rust-effect"
-version = "0.14.0"
+version = "0.14.1"
 dependencies = [
  "mvl-rust-core",
  "proc-macro2",
@@ -315,7 +315,7 @@ dependencies = [
 
 [[package]]
 name = "rust-ifc"
-version = "0.14.0"
+version = "0.14.1"
 dependencies = [
  "mvl-rust-core",
  "proc-macro2",
@@ -326,7 +326,7 @@ dependencies = [
 
 [[package]]
 name = "rust-limit"
-version = "0.14.0"
+version = "0.14.1"
 dependencies = [
  "mvl-rust-core",
  "proc-macro2",
@@ -337,7 +337,7 @@ dependencies = [
 
 [[package]]
 name = "rust-mcdc"
-version = "0.14.0"
+version = "0.14.1"
 dependencies = [
  "mvl-rust-core",
  "proc-macro2",
@@ -349,7 +349,7 @@ dependencies = [
 
 [[package]]
 name = "rust-refine"
-version = "0.14.0"
+version = "0.14.1"
 dependencies = [
  "mvl-rust-core",
  "proc-macro2",
@@ -361,7 +361,7 @@ dependencies = [
 
 [[package]]
 name = "rust-total"
-version = "0.14.0"
+version = "0.14.1"
 dependencies = [
  "mvl-rust-core",
  "proc-macro2",

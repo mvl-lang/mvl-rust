@@ -8,6 +8,16 @@ below backfills everything merged while the workspace sat at that version.
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-09
+
+### Fixed
+
+- Require `serde_json >= 1.0.157` (RUSTSEC-2026-0650) in all crates and refresh lockfiles.
+
+### Changed
+
+- Bump `z3` to 0.25 and the minimum supported Rust version to 1.88.
+
 ## [0.14.0] - 2026-11-14
 
 ### Added
