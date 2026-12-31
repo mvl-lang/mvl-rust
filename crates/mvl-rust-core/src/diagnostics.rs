@@ -7,7 +7,7 @@
 //! toolchain (its docs note this only requires nightly *inside* an actual
 //! proc-macro expansion).
 
-use annotate_snippets::{Level as AnnotateLevel, Renderer, Snippet};
+use annotate_snippets::{AnnotationKind, Level as AnnotateLevel, Renderer, Snippet};
 use proc_macro2::Span;
 
 /// Severity of a diagnostic.
@@ -19,11 +19,11 @@ pub enum Level {
 }
 
 impl Level {
-    fn to_annotate(self) -> AnnotateLevel {
+    fn to_annotate(self) -> AnnotateLevel<'static> {
         match self {
-            Level::Error => AnnotateLevel::Error,
-            Level::Warning => AnnotateLevel::Warning,
-            Level::Note => AnnotateLevel::Note,
+            Level::Error => AnnotateLevel::ERROR,
+            Level::Warning => AnnotateLevel::WARNING,
+            Level::Note => AnnotateLevel::NOTE,
         }
     }
 }
@@ -66,15 +66,15 @@ impl Diagnostic {
         let range = self.span.byte_range();
         let label = self.label.as_deref().unwrap_or("here");
         let level = self.level.to_annotate();
-        let snippet = Snippet::source(source)
-            .line_start(1)
-            .origin(origin)
-            .fold(true)
-            .annotation(level.span(range).label(label));
-        let message = level.title(&self.message).snippet(snippet);
+        let report = &[level.primary_title(&self.message).element(
+            Snippet::source(source)
+                .line_start(1)
+                .path(origin)
+                .annotation(AnnotationKind::Primary.span(range).label(label)),
+        )];
 
         let renderer = Renderer::plain();
-        let mut out = renderer.render(message).to_string();
+        let mut out = renderer.render(report).to_string();
         if let Some(suggestion) = &self.suggestion {
             out.push_str(&format!("\nhelp: {suggestion}\n"));
         }
