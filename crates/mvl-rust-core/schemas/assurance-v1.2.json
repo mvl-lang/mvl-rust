@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "AssuranceReport",
-  "description": "Top-level assurance report: one JSON document aggregating every\n subcommand that ran against `target`.",
+  "description": "Top-level assurance report: one JSON document aggregating every\nsubcommand that ran against `target`.",
   "type": "object",
   "properties": {
     "assurance": {
@@ -77,7 +77,7 @@
   ],
   "$defs": {
     "AssuranceLeaf": {
-      "description": "One leaf of the assurance argument tree: a discharged obligation plus\n the reasoning (`warrant`) connecting it to the top-level `claim`.\n\n **Provisional.** #22 flagged that `warrant`'s semantics (a free-text\n justification? a typed enum keyed to the obligation's discharge layer?\n something else?) and `argument_tree`'s structure (a strict tree vs a\n DAG; how `cargo mvl assurance` actually builds it from the independent\n `prove`/`test`/`mcdc`/`coverage` sections) aren't resolved yet. This\n type is a structural placeholder, not a settled design — expect it to\n change once #22 lands.",
+      "description": "One leaf of the assurance argument tree: a discharged obligation plus\nthe reasoning (`warrant`) connecting it to the top-level `claim`.\n\n**Provisional.** #22 flagged that `warrant`'s semantics (a free-text\njustification? a typed enum keyed to the obligation's discharge layer?\nsomething else?) and `argument_tree`'s structure (a strict tree vs a\nDAG; how `cargo mvl assurance` actually builds it from the independent\n`prove`/`test`/`mcdc`/`coverage` sections) aren't resolved yet. This\ntype is a structural placeholder, not a settled design — expect it to\nchange once #22 lands.",
       "type": "object",
       "properties": {
         "obligation_id": {
@@ -97,7 +97,7 @@
       ]
     },
     "AssuranceSection": {
-      "description": "`cargo mvl assurance`'s aggregated output — see [`AssuranceLeaf`]'s doc\n comment for what's still unresolved here.",
+      "description": "`cargo mvl assurance`'s aggregated output — see [`AssuranceLeaf`]'s doc\ncomment for what's still unresolved here.",
       "type": "object",
       "properties": {
         "argument_tree": {
@@ -120,7 +120,7 @@
       ]
     },
     "CheckSection": {
-      "description": "`cargo mvl check`'s output: Gate-mode diagnostics (`rust-limit`,\n `rust-total`, ...) plus any obligations checked along the way. No tool\n currently populates `obligations` here (that's `prove`'s job) — kept\n per spec Requirement 13's schema shape for future Gate-mode tools that\n might model checks as obligations too.",
+      "description": "`cargo mvl check`'s output: Gate-mode diagnostics (`rust-limit`,\n`rust-total`, ...) plus any obligations checked along the way. No tool\ncurrently populates `obligations` here (that's `prove`'s job) — kept\nper spec Requirement 13's schema shape for future Gate-mode tools that\nmight model checks as obligations too.",
       "type": "object",
       "properties": {
         "diagnostics": {
@@ -140,7 +140,7 @@
       }
     },
     "CoverageSection": {
-      "description": "`cargo mvl coverage`'s output (`cargo llvm-cov`, #15). Nothing produces\n this yet.",
+      "description": "`cargo mvl coverage`'s output (`cargo llvm-cov`, #15). Nothing produces\nthis yet.",
       "type": "object",
       "properties": {
         "branches": {
@@ -176,7 +176,7 @@
       ]
     },
     "DiagnosticRecord": {
-      "description": "A single diagnostic in wire form — a plain-data projection of\n [`crate::diagnostics::Diagnostic`], which carries a `proc_macro2::Span`\n that isn't itself serializable. `provenance` is a rendered\n `file:line:col` string, mirroring [`crate::solver::Obligation`]'s\n `provenance` field convention.",
+      "description": "A single diagnostic in wire form — a plain-data projection of\n[`crate::diagnostics::Diagnostic`], which carries a `proc_macro2::Span`\nthat isn't itself serializable. `provenance` is a rendered\n`file:line:col` string, mirroring [`crate::solver::Obligation`]'s\n`provenance` field convention.",
       "type": "object",
       "properties": {
         "label": {
@@ -208,7 +208,7 @@
       ]
     },
     "Layer": {
-      "description": "The layer that discharged an obligation: trivial syntactic check,\n interval arithmetic, bounded-quantifier expansion, Fourier–Motzkin\n elimination, full SMT, or a runtime outcome when no static layer could\n close it. The variant names are wire-compatible with upstream's stats keys\n and so keep the `L4`/`cooper` spelling; see the module doc for why the\n technique names differ (#55). Serializes to the string values used by the\n assurance-JSON schema (spec Requirement 13) -- `JsonSchema` derived\n here since [`crate::assurance::schema::ObligationRecord`]\n embeds this type directly.",
+      "description": "The layer that discharged an obligation: trivial syntactic check,\ninterval arithmetic, bounded-quantifier expansion, Fourier–Motzkin\nelimination, full SMT, or a runtime outcome when no static layer could\nclose it. The variant names are wire-compatible with upstream's stats keys\nand so keep the `L4`/`cooper` spelling; see the module doc for why the\ntechnique names differ (#55). Serializes to the string values used by the\nassurance-JSON schema (spec Requirement 13) -- `JsonSchema` derived\nhere since [`crate::assurance::schema::ObligationRecord`]\nembeds this type directly.",
       "type": "string",
       "enum": [
         "L1",
@@ -220,7 +220,7 @@
       ]
     },
     "McdcCondition": {
-      "description": "One MC/DC condition's coverage status (`cargo mvl mcdc`, #15, via\n `cargo llvm-cov --mcdc`).",
+      "description": "One MC/DC condition's coverage status (`cargo mvl mcdc`, #15, via\n`cargo llvm-cov --mcdc`).",
       "type": "object",
       "properties": {
         "covered": {
@@ -256,10 +256,10 @@
       ]
     },
     "ObligationClass": {
-      "description": "Which program point an obligation came from, and so **which question was\n asked of the solver** (#56).\n\n This is the discriminator the assurance report was missing. A declaration\n site asks *is this predicate satisfiable* — coherence — while a call or\n return site asks *does Γ entail it* — a real entailment proof. Both\n previously landed in the report with the same shape and the same `layer`,\n so a consumer reading `prove.obligations[]` as evidence could not tell\n `\"x > 0 is satisfiable\"` from `\"Γ entails h's precondition here\"`. On the\n shipped compliant demo the first kind was 7 of 16 records.\n\n Per ADR-0005 §2 the two are deliberately different checks rather than one\n being a weaker approximation of the other — a self-contradictory\n `requires` is a real defect worth reporting. The defect was only ever in\n presenting them identically.\n\n Deliberately coarser than `rust_refine::checks::ObligationKind`, which\n also carries the callee name: this is the wire-facing classification, and\n the callee is already in the obligation's id.",
+      "description": "Which program point an obligation came from, and so **which question was\nasked of the solver** (#56).\n\nThis is the discriminator the assurance report was missing. A declaration\nsite asks *is this predicate satisfiable* — coherence — while a call or\nreturn site asks *does Γ entail it* — a real entailment proof. Both\npreviously landed in the report with the same shape and the same `layer`,\nso a consumer reading `prove.obligations[]` as evidence could not tell\n`\"x > 0 is satisfiable\"` from `\"Γ entails h's precondition here\"`. On the\nshipped compliant demo the first kind was 7 of 16 records.\n\nPer ADR-0005 §2 the two are deliberately different checks rather than one\nbeing a weaker approximation of the other — a self-contradictory\n`requires` is a real defect worth reporting. The defect was only ever in\npresenting them identically.\n\nDeliberately coarser than `rust_refine::checks::ObligationKind`, which\nalso carries the callee name: this is the wire-facing classification, and\nthe callee is already in the obligation's id.",
       "oneOf": [
         {
-          "description": "A `#[mvl::requires]`/`#[mvl::ensures]` on a function, checked for\n internal coherence. Nothing is known about arguments here, so the\n question is satisfiability, **not** whether the predicate holds.",
+          "description": "A `#[mvl::requires]`/`#[mvl::ensures]` on a function, checked for\ninternal coherence. Nothing is known about arguments here, so the\nquestion is satisfiability, **not** whether the predicate holds.",
           "type": "string",
           "const": "declaration"
         },
@@ -269,14 +269,14 @@
           "const": "call-site"
         },
         {
-          "description": "A return point whose returned expression must establish the\n function's `ensures` (#42).",
+          "description": "A return point whose returned expression must establish the\nfunction's `ensures` (#42).",
           "type": "string",
           "const": "return-site"
         }
       ]
     },
     "ObligationRecord": {
-      "description": "One refinement obligation's outcome, flattened into a single wire\n record — combines [`crate::solver::Obligation`]'s fields with its\n [`crate::solver::DischargeResult`] rather than nesting them, matching\n spec Requirement 13's `{ id, predicate, kind, layer, provenance,\n counterexample? }` shape.\n\n **Was `ProvenObligationRecord` until #56**, which was wrong twice over:\n the list holds coherence checks and undischarged residuals alongside real\n proofs, so \"proven\" described only a subset of what lands here. Reading\n `kind` and `layer` together is what separates the three:\n\n | `kind` | `layer` | what the record actually claims |\n |---|---|---|\n | `declaration` | `L1`–`L5` | the predicate is *satisfiable* — coherence, close to vacuous as evidence |\n | `call-site`/`return-site` | `L1`–`L5` | Γ entails it — a real entailment proof |\n | any | `runtime` | **not discharged**; a runtime check is owed (ADR-0006 §5) |\n\n So a bare `obligations.len()` is not an evidence count. Anything\n summarising this list should split on\n [`ObligationClass::is_entailment`] and exclude `Layer::Runtime` rather\n than totalling it.\n\n A fourth column, `warrant` (#69), cuts across the three above: `kind`\n says which question was asked, `layer` says whether static reasoning\n closed it, and `warrant` says what actually backs the reported outcome\n — a real proof, an enforced-but-unproven premise, or neither. See\n [`Warrant`]'s own doc comment for why this axis didn't exist before #69\n and why upstream `mvl-lang/mvl` never needed it.",
+      "description": "One refinement obligation's outcome, flattened into a single wire\nrecord — combines [`crate::solver::Obligation`]'s fields with its\n[`crate::solver::DischargeResult`] rather than nesting them, matching\nspec Requirement 13's `{ id, predicate, kind, layer, provenance,\ncounterexample? }` shape.\n\n**Was `ProvenObligationRecord` until #56**, which was wrong twice over:\nthe list holds coherence checks and undischarged residuals alongside real\nproofs, so \"proven\" described only a subset of what lands here. Reading\n`kind` and `layer` together is what separates the three:\n\n| `kind` | `layer` | what the record actually claims |\n|---|---|---|\n| `declaration` | `L1`–`L5` | the predicate is *satisfiable* — coherence, close to vacuous as evidence |\n| `call-site`/`return-site` | `L1`–`L5` | Γ entails it — a real entailment proof |\n| any | `runtime` | **not discharged**; a runtime check is owed (ADR-0006 §5) |\n\nSo a bare `obligations.len()` is not an evidence count. Anything\nsummarising this list should split on\n[`ObligationClass::is_entailment`] and exclude `Layer::Runtime` rather\nthan totalling it.\n\nA fourth column, `warrant` (#69), cuts across the three above: `kind`\nsays which question was asked, `layer` says whether static reasoning\nclosed it, and `warrant` says what actually backs the reported outcome\n— a real proof, an enforced-but-unproven premise, or neither. See\n[`Warrant`]'s own doc comment for why this axis didn't exist before #69\nand why upstream `mvl-lang/mvl` never needed it.",
       "type": "object",
       "properties": {
         "counterexample": {
@@ -289,7 +289,7 @@
           "type": "string"
         },
         "kind": {
-          "description": "Which question was asked — see [`ObligationClass`]. The field whose\n absence let coherence pass for proof.",
+          "description": "Which question was asked — see [`ObligationClass`]. The field whose\nabsence let coherence pass for proof.",
           "$ref": "#/$defs/ObligationClass"
         },
         "layer": {
@@ -309,7 +309,7 @@
           "type": "string"
         },
         "warrant": {
-          "description": "What backs this outcome — see [`Warrant`]. Required, not optional:\n a consumer reading `layer: L2` alone cannot tell a real proof from\n one resting on an enforced-not-proven premise (#69, spec 007\n Requirement 6), and an absent field a consumer might default to\n `Proof` is exactly the silent-upgrade failure mode Requirement 6\n exists to prevent.",
+          "description": "What backs this outcome — see [`Warrant`]. Required, not optional:\na consumer reading `layer: L2` alone cannot tell a real proof from\none resting on an enforced-not-proven premise (#69, spec 007\nRequirement 6), and an absent field a consumer might default to\n`Proof` is exactly the silent-upgrade failure mode Requirement 6\nexists to prevent.",
           "$ref": "#/$defs/Warrant"
         }
       },
@@ -335,7 +335,7 @@
       }
     },
     "Target": {
-      "description": "Identifies what was checked: which crate, at which commit (if known),\n and when.",
+      "description": "Identifies what was checked: which crate, at which commit (if known),\nand when.",
       "type": "object",
       "properties": {
         "commit": {
@@ -379,7 +379,7 @@
       ]
     },
     "TestSection": {
-      "description": "`cargo mvl test`'s output. Nothing produces this yet — #6's `test`\n subcommand is still a \"not yet implemented\" stub pending this schema\n and #14's per-tool emission wiring.",
+      "description": "`cargo mvl test`'s output. Nothing produces this yet — #6's `test`\nsubcommand is still a \"not yet implemented\" stub pending this schema\nand #14's per-tool emission wiring.",
       "type": "object",
       "properties": {
         "summary": {
@@ -424,7 +424,7 @@
       ]
     },
     "Warrant": {
-      "description": "What actually backs a reported outcome — the third axis alongside\n [`ObligationClass`] (\"which question was asked\") and [`Layer`]/\n [`DischargeResult`] (\"did static reasoning close it\") (#69, spec 007\n Requirement 6).\n\n Upstream `mvl-lang/mvl` never needed this distinction: it enforces\n *every* runtime-checkable `requires`/`ensures` unconditionally, with no\n opt-out, so every postcondition is always backed by a check nobody can\n disable and \"proven or enforced\" is a distinction without a difference\n for propagation purposes. This port introduced `#[mvl::unchecked]`\n (#53) specifically to resolve the `#[mvl::total]`/panic-freedom\n collision — a problem upstream doesn't have, since its `total` is\n termination-only (ADR-0003 §Consequences amendment). Once a function can\n nominally carry `#[mvl::ensures]` while opting out of the assert,\n \"was this actually enforced\" stops being universally true, and Γ\n propagation (ADR-0006 §5 condition 5) needs a way to say so.\n\n | `Warrant` | What it claims |\n |---|---|\n | `Proof` | A real static entailment/satisfiability proof, untainted by any enforced-not-proven premise |\n | `Enforcement` | Rests on at least one runtime-enforced (not statically proven) premise, named exactly — not a proof, but not silently unverified either |\n | `None` | Neither proven nor backed by enforcement — genuinely unverified |\n\n Computed only for entailment obligations (`ObligationClass::CallSite`/\n `ReturnSite`); a `Declaration`-kind coherence check has no Γ and no\n enforcement concept to rest on, so it is always `Proof` or `None`,\n never `Enforcement`. `DischargeResult::Violated` is always `None`\n regardless of enforcement — a demonstrated counterexample is a real\n defect to fix, and the safety net an assert provides doesn't excuse it.\n\n `premises` names the exact functions this outcome depends on, computed\n by `rust-refine` via leave-one-out re-discharge (`checks.rs`): each\n candidate enforced-not-proven Γ hypothesis is removed and the goal\n re-discharged; if the outcome still holds without it, it wasn't\n load-bearing. This is exact, not a conservative over-approximation —\n a hypothesis that happened to be in scope but wasn't actually needed for\n this particular proof is not listed.",
+      "description": "What actually backs a reported outcome — the third axis alongside\n[`ObligationClass`] (\"which question was asked\") and [`Layer`]/\n[`DischargeResult`] (\"did static reasoning close it\") (#69, spec 007\nRequirement 6).\n\nUpstream `mvl-lang/mvl` never needed this distinction: it enforces\n*every* runtime-checkable `requires`/`ensures` unconditionally, with no\nopt-out, so every postcondition is always backed by a check nobody can\ndisable and \"proven or enforced\" is a distinction without a difference\nfor propagation purposes. This port introduced `#[mvl::unchecked]`\n(#53) specifically to resolve the `#[mvl::total]`/panic-freedom\ncollision — a problem upstream doesn't have, since its `total` is\ntermination-only (ADR-0003 §Consequences amendment). Once a function can\nnominally carry `#[mvl::ensures]` while opting out of the assert,\n\"was this actually enforced\" stops being universally true, and Γ\npropagation (ADR-0006 §5 condition 5) needs a way to say so.\n\n| `Warrant` | What it claims |\n|---|---|\n| `Proof` | A real static entailment/satisfiability proof, untainted by any enforced-not-proven premise |\n| `Enforcement` | Rests on at least one runtime-enforced (not statically proven) premise, named exactly — not a proof, but not silently unverified either |\n| `None` | Neither proven nor backed by enforcement — genuinely unverified |\n\nComputed only for entailment obligations (`ObligationClass::CallSite`/\n`ReturnSite`); a `Declaration`-kind coherence check has no Γ and no\nenforcement concept to rest on, so it is always `Proof` or `None`,\nnever `Enforcement`. `DischargeResult::Violated` is always `None`\nregardless of enforcement — a demonstrated counterexample is a real\ndefect to fix, and the safety net an assert provides doesn't excuse it.\n\n`premises` names the exact functions this outcome depends on, computed\nby `rust-refine` via leave-one-out re-discharge (`checks.rs`): each\ncandidate enforced-not-proven Γ hypothesis is removed and the goal\nre-discharged; if the outcome still holds without it, it wasn't\nload-bearing. This is exact, not a conservative over-approximation —\na hypothesis that happened to be in scope but wasn't actually needed for\nthis particular proof is not listed.",
       "oneOf": [
         {
           "type": "object",

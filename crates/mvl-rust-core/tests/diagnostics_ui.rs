@@ -47,7 +47,6 @@ fn renders_with_rustc_style_source_caret_formatting() {
          --> src/lib.rs:1:1
           |
         1 | #[total] fn f(x: Option<i32>) -> i32 { match x { Some(n) => n } }
-          | ^^^^^^^^ this function is marked #[total]
-          |"#]]
+          | ^^^^^^^^ this function is marked #[total]"#]]
     .assert_eq(&rendered);
 }

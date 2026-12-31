@@ -8,6 +8,14 @@ below backfills everything merged while the workspace sat at that version.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-31
+
+### Changed
+
+- `mvl-rust-core` depends on `annotate-snippets` 0.12 and `schemars` 1 (it did on 0.11 and 0.9). `schemars_derive` 1.2.3 and `serde_derive_internals` 0.30.0 come with them.
+- A rendered diagnostic no longer ends with an empty line under the source.
+- `schemas/assurance-v1.2.json`: the descriptions no longer indent their continuation lines. The shape of the schema is the same.
+
 ## [0.14.1] - 2026-12-09
 
 ### Fixed

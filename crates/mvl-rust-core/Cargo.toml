@@ -12,10 +12,10 @@ readme = "README.md"
 syn = { version = "2", features = ["full", "extra-traits", "visit", "visit-mut"] }
 proc-macro2 = { version = "1", features = ["span-locations"] }
 quote = "1"
-annotate-snippets = "0.11"
+annotate-snippets = "0.12"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1.0.157"
-schemars = "0"
+schemars = "1"
 z3 = { version = "0.25", optional = true }
 
 [dev-dependencies]
